@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的 AI 智慧飲食記錄器 V4.0</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            max-width: 650px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        .form-group, .report-group, .record-list {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+        .report-group {
+            background: #ebf8ff;
+            border: 1px solid #bee3f8;
+        }
+        .report-title {
+            margin-top: 0;
+            color: #2b6cb0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .report-btns {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .report-btns button {
+            flex: 1;
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .report-btns button:hover {
+            background-color: #2b6cb0;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 12px;
+            color: #34495e;
+        }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        .food-inputs {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 10px;
+        }
+        button.add-btn {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 15px;
+        }
+        button.add-btn:hover {
+            background-color: #27ae60;
+        }
+        button.update-btn {
+            background-color: #f6ad55;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 15px;
+            display: none; /* 預設隱藏，按修改時才出現 */
+        }
+        button.update-btn:hover {
+            background-color: #ed8936;
+        }
+        .record-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #edf2f7;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+        .record-item:last-child {
+            border-bottom: none;
+        }
+        .record-main {
+            display: flex;
+            gap: 15px;
+            flex: 1;
+        }
+        .food-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #eee;
+        }
+        .no-img-placeholder {
+            width: 80px;
+            height: 80px;
+            background: #f7fafc;
+            border: 1px dashed #cbd5e0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .details h4 {
+            margin: 0 0 5px 0;
+            font-size: 18px;
+            color: #2d3748;
+        }
+        .food-combo-list {
+            margin: 5px 0;
+            padding-left: 20px;
+            font-size: 14px;
+            color: #4a5568;
+        }
+        .meta-info {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 5px;
+        }
+        .note {
+            font-size: 13px;
+            color: #718096;
+            background: #edf2f7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-left: 10px;
+        }
+        .actions button {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0;
+            border: none;
+            font-weight: bold;
+        }
+        .ai-btn { background-color: #3498db; color: white; }
+        .ai-btn:hover { background-color: #2980b9; }
+        .edit-btn { background-color: #cbd5e0; color: #2d3748; }
+        .edit-btn:hover { background-color: #a0aec0; }
+        .delete-btn { background-color: #f56565; color: white; }
+        .delete-btn:hover { background-color: #e53e3e; }
+    </style>
+</head>
+<body>
+
+    <h2>📝 我的智慧飲食記錄器 V4.0</h2>
+    <div class="subtitle">完美排序與多品項組合版</div>
+
+    <div class="report-group">
+        <h3 class="report-title">📊 週期性 AI 飲食諮詢</h3>
+        <p style="margin: 0; font-size: 13px; color: #4a5568;">打包多筆資料，讓 AI 幫你評估整天或整週的營養大局觀！</p>
+        <div class="report-btns">
+            <button onclick="consultPeriod('today')">🤖 諮詢「今日」飲食趨勢</button>
+            <button onclick="consultPeriod('week')">📅 諮詢「過去七天」報告</button>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>📅 用餐日期與時間</label>
+        <div style="display: flex; gap: 10px;">
+            <input type="date" id="foodDate">
+            <input type="time" id="foodTime">
+        </div>
+
+        <label>🍽️ 這餐吃了什麼？（最多可填三項）</label>
+        <div class="food-inputs">
+            <input type="text" id="foodItem1" placeholder="項目 1：主食（例如：滷肉飯）">
+            <input type="text" id="foodItem2" placeholder="項目 2：配菜/湯品（例如：燙青菜 + 貢丸湯，選填）">
+            <input type="text" id="foodItem3" placeholder="項目 3：飲料/點心（例如：去冰無糖綠茶，選填）">
+        </div>
+        
+        <label>💡 熱量或備註（選填）</label>
+        <input type="text" id="foodNote" placeholder="例如：飯吃一半 / 醬汁少加">
+
+        <label>📸 上傳食物照片（選填）</label>
+        <input type="file" id="foodImage" accept="image/*">
+        
+        <button id="submitBtn" class="add-btn" onclick="addRecord()">新增飲食紀錄</button>
+        <button id="updateBtn" class="update-btn" onclick="saveEdit()">💾 完成修改並更新</button>
+    </div>
+
+    <div class="record-list">
+        <h3>🍽️ 飲食歷史紀錄（最近的在最上面）</h3>
+        <div id="recordsContainer"></div>
+    </div>
+
+    <script>
+        // 用來記錄目前正在修改哪一筆資料的 ID
+        let currentEditId = null;
+
+        // 初始化日期時間為現在
+        function resetDateTime() {
+            const todayObj = new Date();
+            document.getElementById('foodDate').value = todayObj.toISOString().split('T')[0];
+            document.getElementById('foodTime').value = `${todayObj.getHours().toString().padStart(2, '0')}:${todayObj.getMinutes().toString().padStart(2, '0')}`;
+        }
+        resetDateTime();
+
+        let records = JSON.parse(localStorage.getItem('dietRecordsV4')) || [];
+        displayRecords();
+
+        function addRecord() {
+            const dateInput = document.getElementById('foodDate').value;
+            const timeInput = document.getElementById('foodTime').value;
+            const item1 = document.getElementById('foodItem1').value.trim();
+            const item2 = document.getElementById('foodItem2').value.trim();
+            const item3 = document.getElementById('foodItem3').value.trim();
+            const noteInput = document.getElementById('foodNote').value;
+            const imageInput = document.getElementById('foodImage');
+
+            if (item1 === "") {
+                alert("請至少在『項目 1』輸入你吃了什麼主食喔！");
+                return;
+            }
+
+            // 打包成陣列，過濾掉沒填寫的欄位
+            const foodList = [item1, item2, item3].filter(item => item !== "");
+
+            const file = imageInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onloadend = function() {
+                    saveData(dateInput, timeInput, foodList, noteInput, reader.result);
+                }
+                reader.readAsDataURL(file);
+            } else {
+                saveData(dateInput, timeInput, foodList, noteInput, null);
+            }
+        }
+
+        function saveData(date, time, foodList, note, imageData) {
+            const newRecord = {
+                id: Date.now(),
+                date: date,
+                time: time,
+                foods: foodList, // 儲存為陣列形式
+                note: note || "無備註",
+                image: imageData
+            };
+
+            // 排序邏輯：新資料一律推到最前面（最上面）
+            records.unshift(newRecord);
+            
+            try {
+                localStorage.setItem('dietRecordsV4', JSON.stringify(records));
+            } catch (e) {
+                alert("照片太大了，瀏覽器記不住！請換張小圖。");
+                records.shift();
+                return;
+            }
+
+            displayRecords();
+            clearForm();
+        }
+
+        function displayRecords() {
+            const container = document.getElementById('recordsContainer');
+            container.innerHTML = "";
+
+            if (records.length === 0) {
+                container.innerHTML = "<p style='color:#999; text-align:center;'>目前還沒有紀錄，快吃點東西吧！</p>";
+                return;
+            }
+
+            // 確保每次渲染時，都依據 [日期 + 時間] 降序排序（最近的在最上面）
+            records.sort((a, b) => {
+                const dateTimeA = new Date(`${a.date}T${a.time}`);
+                const dateTimeB = new Date(`${b.date}T${b.time}`);
+                return dateTimeB - dateTimeA;
+            });
+
+            records.forEach(record => {
+                const imgHTML = record.image ? `<img src="${record.image}" class="food-img">` : `<div class="no-img-placeholder">🥗</div>`;
+                
+                // 產生清單上的多食物 HTML
+                let foodListHTML = `<ul class="food-combo-list">`;
+                record.foods.forEach(f => { foodListHTML += `<li>• ${f}</li>`; });
+                foodListHTML += `</ul>`;
+
+                // 諮詢單餐的 Prompt，把組合內的所有食物打包
+                const foodString = record.foods.join('、');
+                const singlePrompt = `嗨 AI！我剛才在 ${record.date} 的 ${record.time} 吃了這一餐，裡面包含多項食物：\n【${foodString}】\n備註說明是：「${record.note}」。請從營養學角度幫我評估這一整餐的熱量、營養均衡度，並給予微調建議，謝謝！`;
+
+                container.innerHTML += `
+                    <div class="record-item">
+                        <div class="record-main">
+                            ${imgHTML}
+                            <div class="details">
+                                <h4>🍽️ 這一餐包含：</h4>
+                                ${foodListHTML}
+                                <div class="meta-info">📅 ${record.date} ⏰ ${record.time}</div>
+                                <div class="note">📝 備註: ${record.note}</div>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="ai-btn" onclick="copyDirect('${btoa(unescape(encodeURIComponent(singlePrompt)))}')">🤖 諮詢單餐</button>
+                            <button class="edit-btn" onclick="startEdit(${record.id})">✏️ 修改</button>
+                            <button class="delete-btn" onclick="deleteRecord(${record.id})">🗑️ 刪除</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ✏️ 點擊修改：把舊資料倒填回輸入框
+        function startEdit(id) {
+            const record = records.find(r => r.id === id);
+            if (!record) return;
+
+            currentEditId = id; // 記住現在在改哪一筆
+
+            // 填回表單
+            document.getElementById('foodDate').value = record.date;
+            document.getElementById('foodTime').value = record.time;
+            document.getElementById('foodItem1').value = record.foods[0] || "";
+            document.getElementById('foodItem2').value = record.foods[1] || "";
+            document.getElementById('foodItem3').value = record.foods[2] || "";
+            document.getElementById('foodNote').value = record.note === "無備註" ? "" : record.note;
+
+            // 滾動回頂部方便修改
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // 切換按鈕狀態
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('updateBtn').style.display = 'block';
+        }
+
+        // 💾 儲存修改
+        function saveEdit() {
+            const recordIndex = records.findIndex(r => r.id === currentEditId);
+            if (recordIndex === -1) return;
+
+            const item1 = document.getElementById('foodItem1').value.trim();
+            if (item1 === "") {
+                alert("項目 1 不能留空喔！");
+                return;
+            }
+
+            // 更新資料內容
+            records[recordIndex].date = document.getElementById('foodDate').value;
+            records[recordIndex].time = document.getElementById('foodTime').value;
+            records[recordIndex].foods = [item1, document.getElementById('foodItem2').value.trim(), document.getElementById('foodItem3').value.trim()].filter(item => item !== "");
+            records[recordIndex].note = document.getElementById('foodNote').value || "無備註";
+
+            // 處理照片（如果有點選新照片就更新，沒有就維持原本的）
+            const imageInput = document.getElementById('foodImage');
+            const file = imageInput.files[0];
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onloadend = function() {
+                    records[recordIndex].image = reader.result;
+                    finishUpdate();
+                }
+                reader.readAsDataURL(file);
+            } else {
+                finishUpdate();
+            }
+        }
+
+        function finishUpdate() {
+            localStorage.setItem('dietRecordsV4', JSON.stringify(records));
+            displayRecords();
+            clearForm();
+            
+            // 恢復按鈕狀態
+            document.getElementById('submitBtn').style.display = 'block';
+            document.getElementById('updateBtn').style.display = 'none';
+            currentEditId = null;
+            
+            alert("✨ 資料已成功更新！");
+        }
+
+        function clearForm() {
+            document.getElementById('foodItem1').value = "";
+            document.getElementById('foodItem2').value = "";
+            document.getElementById('foodItem3').value = "";
+            document.getElementById('foodNote').value = "";
+            document.getElementById('foodImage').value = "";
+            resetDateTime();
+        }
+
+        // 📊 打包週期資料（支援多食物合併格式）
+        function consultPeriod(type) {
+            if (records.length === 0) {
+                alert("目前沒有紀錄可以分析！");
+                return;
+            }
+
+            const now = new Date();
+            let filteredRecords = [];
+            let titleText = "";
+
+            if (type === 'today') {
+                const todayStr = now.toISOString().split('T')[0];
+                filteredRecords = records.filter(r => r.date === todayStr);
+                titleText = "「今日飲食精華」";
+            } else if (type === 'week') {
+                const sevenDaysAgo = new Date();
+                sevenDaysAgo.setDate(now.getDate() - 7);
+                filteredRecords = records.filter(r => new Date(r.date) >= sevenDaysAgo);
+                titleText = "「過去七天飲食報告」";
+            }
+
+            if (filteredRecords.length === 0) {
+                alert(`找不到${titleText}的紀錄！`);
+                return;
+            }
+
+            let foodSummary = "";
+            // 轉成舊到新讓 AI 按時間序看
+            [...filteredRecords].reverse().forEach((r, index) => {
+                const comboStr = r.foods.join(' + ');
+                foodSummary += `${index + 1}. [${r.date} ${r.time}] ${comboStr} (備註: ${r.note})\n`;
+            });
+
+            const finalPrompt = `嗨 AI！以下是我目前的${titleText}明細：\n\n${foodSummary}\n請扮演我的專業營養師，幫我進行整體熱量估算與三大營養素的均衡度分析，並給我具體的飲食改善建議！`;
+
+            navigator.clipboard.writeText(finalPrompt).then(() => {
+                alert(`✨ ${titleText}已成功打包複製！\n請直接回到聊天視窗貼上(Cmd+V)發送給我吧！`);
+            });
+        }
+
+        function copyDirect(base64Str) {
+            const decodedText = decodeURIComponent(escape(atob(base64Str)));
+            navigator.clipboard.writeText(decodedText).then(() => {
+                alert("✨ 單餐多項食物諮詢已複製！快去貼給 AI 吧！");
+            });
+        }
+
+        function deleteRecord(id) {
+            if(confirm("確定要刪除這筆飲食紀錄嗎？")) {
+                records = records.filter(record => record.id !== id);
+                localStorage.setItem('dietRecordsV4', JSON.stringify(records));
+                displayRecords();
+            }
+        }
+    </script>
+</body>
+</html>
